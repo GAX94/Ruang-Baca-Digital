@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Input Data Supabase</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: #f3f4f6; margin: 0; padding: 24px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 780px; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 20px 0; color: #111827; border-bottom: 2px solid #3ecf8e; padding-bottom: 12px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: #374151; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    input:focus, textarea:focus { outline: none; border-color: #3ecf8e; }
+    button { width: 100%; padding: 12px; background-color: #3ecf8e; color: #fff; font-weight: 600; font-size: 15px; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background-color: #34b27b; }
+    button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+    #status { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; font-size: 14px; white-space: pre-wrap; }
+    .success { background-color: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+    .error { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    th { background-color: #f9fafb; color: #374151; }
+    .badge { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 99px; background-color: #e0f2fe; color: #0369a1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Form Input Konten</h2>
+  
+  <form id="dataForm">
+    <div class="form-group">
+      <label for="title">Title (Judul)</label>
+      <input type="text" id="title" required placeholder="Contoh: Penjaga Jam yang Lupa Waktu">
+    </div>
+    
+    <div class="form-group">
+      <label for="author">Author (Penulis)</label>
+      <input type="text" id="author" required placeholder="Contoh: Aruna Wijaya">
+    </div>
+
+    <div class="form-group">
+      <label for="kartegori">Kategori</label>
+      <input type="text" id="kartegori" list="kategoriList" required placeholder="Pilih atau ketik kategori">
+      <datalist id="kategoriList">
+        <option value="Cerita Anak">
+        <option value="Modul Guru">
+      </datalist>
+    </div>
+    
+    <div class="form-group">
+      <label for="content">Content (Isi Konten)</label>
+      <textarea id="content" rows="5" required placeholder="Tulis isi konten di sini..."></textarea>
+    </div>
+    
+    <button type="submit" id="submitBtn">Simpan Data</button>
+  </form>
+
+  <div id="status"></div>
+
+  <h3 style="margin-top: 32px; color: #111827;">Daftar Data Tersimpan</h3>
+  <div style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Kategori</th>
+          <th>Content</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="5" style="text-align: center; color: #6b7280;">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Konfigurasi Supabase Anda
+  const PROJECT_REF = 'gkqczjffysbguruuoleh';
+  const API_KEY = 'sb_publishable_pOVe3Gj2sOBwhiVAQxnzNg_bqfQnT_i';
+  
+  // GANTI tulisan di bawah ini dengan nama tabel Anda di Supabase
+  const NAMA_TABEL = 'content';
+
+  const BASE_URL = `https://${PROJECT_REF}.supabase.co/rest/v1/${NAMA_TABEL}`;
+  const HEADERS = {
+    'apikey': API_KEY,
+    'Authorization': `Bearer ${API_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  };
+
+  const form = document.getElementById('dataForm');
+  const statusDiv = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const tableBody = document.getElementById('tableBody');
+
+  function tampilkanPesan(teks, isError = false) {
+    statusDiv.textContent = teks;
+    statusDiv.className = isError ? 'error' : 'success';
+    statusDiv.style.display = 'block';
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function muatData() {
+    try {
+      const response = await fetch(`${BASE_URL}?select=*&order=id.desc`, {
+        method: 'GET',
+        headers: HEADERS
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        tableBody.innerHTML = `<tr><td colspan="5" style="color: #991b1b;">Gagal memuat data: ${result.message || JSON.stringify(result)}</td></tr>`;
+        return;
+      }
+
+      if (result.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #6b7280;">Belum ada data atau RLS SELECT belum aktif.</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = result.map(row => `
+        <tr>
+          <td>${row.id}</td>
+          <td><strong>${escapeHTML(row.title)}</strong></td>
+          <td>${escapeHTML(row.author)}</td>
+          <td><span class="badge">${escapeHTML(row.kartegori || '-')}</span></td>
+          <td>${escapeHTML(row.content && row.content.length > 90 ? row.content.substring(0, 90) + '...' : (row.content || '-'))}</td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      tableBody.innerHTML = `<tr><td colspan="5" style="color: #991b1b;">Error jaringan: ${err.message}</td></tr>`;
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Menyimpan...';
+    statusDiv.style.display = 'none';
+
+    const dataBaru = {
+      title: document.getElementById('title').value.trim(),
+      author: document.getElementById('author').value.trim(),
+      kartegori: document.getElementById('kartegori').value.trim(),
+      content: document.getElementById('content').value.trim()
+    };
+
+    try {
+      const response = await fetch(BASE_URL, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify(dataBaru)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        tampilkanPesan(`Gagal menyimpan data!\nKode: ${response.status}\nPesan: ${result.message || JSON.stringify(result)}`, true);
+      } else {
+        tampilkanPesan('Berhasil! Data sudah tersimpan ke database.');
+        form.reset();
+        muatData();
+      }
+    } catch (err) {
+      tampilkanPesan(`Gagal terhubung ke server: ${err.message}`, true);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Simpan Data';
+    }
+  });
+
+  muatData();
+</script>
+
+</body>
+</html>
