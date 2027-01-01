@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangBaca — Pustaka Digital &amp; Literasi (Responsif)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #dbeafe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header & Navbar */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .nav-container { max-width: 1140px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .logo { font-weight: 800; font-size: 1.3rem; color: var(--primary); text-decoration: none; }
+    .saved-badge { background: var(--accent); color: var(--primary); border: none; padding: 0.55rem 1rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+
+    /* Hero Section */
+    .hero { max-width: 1140px; margin: 2.5rem auto 1.75rem; padding: 0 1.5rem; text-align: center; }
+    .hero h1 { font-size: 2.15rem; margin-bottom: 0.6rem; line-height: 1.25; }
+    .hero p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 1.05rem; }
+
+    /* Search & Filter */
+    .controls { max-width: 1140px; margin: 0 auto 1.75rem; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .search-box { width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 0.65rem; font-size: 1rem; background: var(--surface); }
+    .categories { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .cat-btn { padding: 0.45rem 0.95rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; font-size: 0.9rem; transition: background 0.15s, color 0.15s; }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Book Grid */
+    .grid { max-width: 1140px; margin: 0 auto 3.5rem; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--primary); background: var(--accent); padding: 0.22rem 0.65rem; border-radius: 0.4rem; margin-bottom: 0.55rem; }
+    .card h3 { font-size: 1.12rem; margin-bottom: 0.25rem; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.55rem; }
+    .desc { font-size: 0.92rem; color: #334155; }
+    .card-actions { display: flex; gap: 0.55rem; margin-top: 0.5rem; }
+    .btn { flex: 1; padding: 0.6rem 0.8rem; border-radius: 0.55rem; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Modal Baca */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 1.25rem; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 0.9rem; padding: 1.75rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; margin-bottom: 1.1rem; }
+    .close-btn { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--muted); }
+    .reader-content p { margin-bottom: 1rem; color: #1e293b; font-size: 1rem; }
+
+    /* Tablet */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+      .hero h1 { font-size: 1.8rem; }
+    }
+
+    /* Smartphone / HP */
+    @media (max-width: 600px) {
+      .nav-container { padding: 0.85rem 1rem; }
+      .logo { font-size: 1.1rem; }
+      .saved-badge { padding: 0.45rem 0.8rem; font-size: 0.82rem; }
+      .hero { margin: 1.5rem auto 1.25rem; padding: 0 1rem; text-align: left; }
+      .hero h1 { font-size: 1.45rem; }
+      .hero p { font-size: 0.95rem; }
+      .controls { padding: 0 1rem; margin-bottom: 1.25rem; }
+      .categories { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.35rem; -webkit-overflow-scrolling: touch; }
+      .cat-btn { white-space: nowrap; font-size: 0.85rem; }
+      .grid { grid-template-columns: 1fr; padding: 0 1rem; gap: 1rem; }
+      .card { padding: 1rem; }
+      .card-actions { flex-direction: column; }
+      .btn { width: 100%; padding: 0.65rem; }
+      .modal-backdrop { padding: 0.65rem; align-items: flex-end; }
+      .modal { padding: 1.25rem; max-height: 90vh; border-radius: 1rem 1rem 0.5rem 0.5rem; }
+      .modal-header h2 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">RuangBaca Digital</a>
+      <button type="button" class="saved-badge" id="toggleSavedBtn">
+        Daftar Baca (<span id="savedCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Pustaka Terbuka untuk Semua</h1>
+    <p>Selamat datang di website ruang baca digital resmi Kelas 9G! Jelajahi koleksi pilihan yang terdiri dari artikel menarik, cerita , dan modul guru yang tersedia.</p>
+  </section>
+
+  <section class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="Cari judul buku, penulis, atau isi bacaan..." />
+    <div class="categories" id="categoryList">
+      <button type="button" class="cat-btn active" data-cat="Semua">Semua</button>
+      <button type="button" class="cat-btn" data-cat="Cerita Anak">Cerita Anak</button>
+      <button type="button" class="cat-btn" data-cat="Sains Populer">Sains Populer</button>
+      <button type="button" class="cat-btn" data-cat="Modul Guru">Modul Guru</button>
+      <button type="button" class="cat-btn" data-cat="Literasi Digital">Literasi Digital</button>
+    </div>
+  </section>
+
+  <main class="grid" id="bookGrid"></main>
+
+  <div class="modal-backdrop" id="readerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="tag" id="modalTag"></span>
+          <h2 id="modalTitle"></h2>
+          <p class="meta" id="modalAuthor"></p>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="reader-content" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://gkqczjffysbguruuoleh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_pOVe3Gj2sOBwhiVAQxnzNg_bqfQnT_i";
+    const TABLE_NAME = "content";
+
+    let books = [];
+    let activeCategory = "Semua";
+    let showSavedOnly = false;
+    let savedIds = JSON.parse(localStorage.getItem("savedBooks") || "[]");
+
+    const bookGrid = document.getElementById("bookGrid");
+    const searchInput = document.getElementById("searchInput");
+    const savedCountEl = document.getElementById("savedCount");
+    const toggleSavedBtn = document.getElementById("toggleSavedBtn");
+    const readerModal = document.getElementById("readerModal");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function updateSavedCount() {
+      savedCountEl.textContent = savedIds.length;
+    }
+
+    function makeSnippet(text) {
+      if (!text) return "Belum ada ringkasan bacaan.";
+      const cleanText = String(text).replace(/\s+/g, " ").trim();
+      return cleanText.length > 130 ? cleanText.slice(0, 130) + "..." : cleanText;
+    }
+
+    async function fetchBooks() {
+      bookGrid.innerHTML = '<p style="color:#64748b;grid-column:1/-1;text-align:center;">Memuat koleksi bacaan...</p>';
+
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*&order=id.asc`, {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const rawData = await response.json();
+
+        books = rawData.map((row) => {
+          // Membaca kolom 'kartegori' (sesuai nama kolom di tabel Supabase) atau fallback ke 'category'
+          const rawCategory = (row.kartegori || row.category || "Bacaan Umum").trim();
+          return {
+            id: row.id,
+            title: row.title || "Tanpa Judul",
+            author: row.author || "Anonim",
+            content: row.content || "",
+            category: rawCategory,
+            level: row.level || "Semua Jenjang",
+            desc: row.desc || makeSnippet(row.content),
+          };
+        });
+
+        renderBooks();
+      } catch (error) {
+        console.error("Error Supabase:", error);
+        bookGrid.innerHTML =
+          '<p style="color:#dc2626;grid-column:1/-1;text-align:center;">Gagal memuat data dari Supabase. Pastikan RLS Policy untuk SELECT publik sudah aktif pada tabel <b>content</b>.</p>';
+      }
+    }
+
+    function renderBooks() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const targetCategory = activeCategory.trim().toLowerCase();
+
+      const filtered = books.filter(function (book) {
+        const bookCat = (book.category || "").trim().toLowerCase();
+        const matchCat = targetCategory === "semua" || bookCat === targetCategory;
+        const matchKey =
+          book.title.toLowerCase().includes(keyword) ||
+          book.author.toLowerCase().includes(keyword) ||
+          book.content.toLowerCase().includes(keyword) ||
+          bookCat.includes(keyword);
+        const matchSaved = !showSavedOnly || savedIds.includes(book.id);
+
+        return matchCat && matchKey && matchSaved;
+      });
+
+      if (filtered.length === 0) {
+        bookGrid.innerHTML =
+          '<p style="color:#64748b;grid-column:1/-1;text-align:center;">Tidak ada bacaan yang sesuai filter.</p>';
+        return;
+      }
+
+      bookGrid.innerHTML = filtered
+        .map(function (book) {
+          const isSaved = savedIds.includes(book.id);
+          const saveLabel = isSaved ? "Tersimpan" : "Simpan";
+
+          return `
+            <article class="card">
+              <div>
+                <span class="tag">${escapeHtml(book.category)}</span>
+                <h3>${escapeHtml(book.title)}</h3>
+                <p class="meta">Penulis: ${escapeHtml(book.author)} &bull; ${escapeHtml(book.level)}</p>
+                <p class="desc">${escapeHtml(book.desc)}</p>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary" data-action="read" data-id="${book.id}">Baca Sekarang</button>
+                <button type="button" class="btn" data-action="save" data-id="${book.id}">${saveLabel}</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function toggleSave(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter((item) => item !== id);
+      } else {
+        savedIds.push(id);
+      }
+      localStorage.setItem("savedBooks", JSON.stringify(savedIds));
+      updateSavedCount();
+      renderBooks();
+    }
+
+    function openReader(id) {
+      const book = books.find((b) => b.id == id);
+      if (!book) return;
+
+      document.getElementById("modalTag").textContent = book.category;
+      document.getElementById("modalTitle").textContent = book.title;
+      document.getElementById("modalAuthor").textContent =
+        "Penulis: " + book.author + " | Jenjang: " + book.level;
+
+      const paragraphs = String(book.content || "Konten belum tersedia.")
+        .split(/\r?\n/)
+        .filter((p) => p.trim() !== "");
+
+      document.getElementById("modalBody").innerHTML = paragraphs
+        .map((p) => `<p>${escapeHtml(p)}</p>`)
+        .join("");
+
+      readerModal.classList.add("open");
+    }
+
+    bookGrid.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === "read") {
+        openReader(id);
+      } else if (btn.dataset.action === "save") {
+        toggleSave(id);
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", function () {
+      readerModal.classList.remove("open");
+    });
+
+    readerModal.addEventListener("click", function (e) {
+      if (e.target === readerModal) {
+        readerModal.classList.remove("open");
+      }
+    });
+
+    document.querySelectorAll(".cat-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        renderBooks();
+      });
+    });
+
+    toggleSavedBtn.addEventListener("click", function () {
+      showSavedOnly = !showSavedOnly;
+      toggleSavedBtn.style.outline = showSavedOnly ? "2px solid #1d4ed8" : "none";
+      renderBooks();
+    });
+
+    searchInput.addEventListener("input", renderBooks);
+
+    updateSavedCount();
+    fetchBooks();
+  </script>
+</body>
+</html>
